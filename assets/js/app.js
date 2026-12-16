@@ -124,6 +124,8 @@ async function initDemandPage() {
   try { d = (await api('demands/' + encodeURIComponent(id))).demand; }
   catch (err) { root.innerHTML = `<p class="note">${esc(err.message)}</p>`; return; }
 
+  function paint(next) {
+  d = next;
   const owner = !!getOwner(d.id);
   const open = d.status === 'open';
   const left = Math.max(0, d.amount - d.raised);
@@ -225,7 +227,7 @@ async function initDemandPage() {
       </aside>
     </div>`;
 
-  if (owner) root.insertAdjacentHTML('afterbegin', '<p class="ownerbar">You posted this card, so this browser can confirm contributions and answer dares. Keep this link to yourself. <button class="more" id="takeDown" style="margin-left:8px">Take this card down</button></p>');
+  if (owner) root.insertAdjacentHTML('afterbegin', '<p class="ownerbar">You posted this card, so this browser can confirm contributions and answer dares. Keep this link to yourself. This page checks for new activity every 20 seconds. <button class="more" id="takeDown" style="margin-left:8px">Take this card down</button></p>');
   wireDetail(root, d);
 
   const takeDown = $('#takeDown');
@@ -238,6 +240,38 @@ async function initDemandPage() {
       setTimeout(() => { location.href = 'bills.html'; }, 800);
     } catch (err) { toast(err.message, true); takeDown.disabled = false; }
   });
+  }
+
+  const sigOf = (x) => [x.status, x.raised,
+    (x.contributions || []).map((c) => c.id + ':' + c.status).join(','),
+    (x.dares || []).map((y) => y.id + ':' + y.status).join(',')].join('|');
+  const pendingCount = (x) => (x.contributions || []).filter((c) => c.status === 'pending').length;
+
+  paint(d);
+
+  /* The poster's own page checks for new activity. There is no push, email or SMS. */
+  if (getOwner(id)) {
+    let busy = false;
+    const tick = async () => {
+      if (busy || document.visibilityState !== 'visible') return;
+      const ae = document.activeElement;
+      if (ae && root.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      if ($$('input[type=file]', root).some((i) => i.files && i.files.length)) return;
+      const dt = $('#dtext', root); if (dt && dt.value.trim()) return;
+      const cn = $('#ccredit', root); if (cn && cn.value.trim()) return;
+      busy = true;
+      try {
+        const nd = (await api('demands/' + encodeURIComponent(id))).demand;
+        if (sigOf(nd) === sigOf(d)) return;
+        const fresh = pendingCount(nd) - pendingCount(d);
+        paint(nd);
+        toast(fresh > 0 ? 'A new contribution is waiting for your yes.' : 'This card just changed.');
+      } catch { /* stay quiet, the next tick tries again */ }
+      finally { busy = false; }
+    };
+    setInterval(tick, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
+  }
 }
 
 function fileToDataUrl(file, maxBytes) {
