@@ -87,7 +87,7 @@ function demandCard(d, opts = {}) {
           <p class="card-who">${esc(d.name)}${d.city ? ' · ' + esc(d.city) : ''}</p>
           <p class="card-t">${esc(d.purpose)}</p>
         </div>
-        ${open ? '' : '<span class="stick mint tilt-s">Satisfied</span>'}
+        ${d.status === 'satisfied' ? '<span class="stick mint tilt-s">Satisfied</span>' : ''}
       </div>
       ${d.reason ? `<p class="dreason">${esc(d.reason)}</p>` : ''}
       <div class="damounts">
@@ -117,6 +117,7 @@ async function renderList(el, status, emptyHtml) {
 /* ---------- detail page ---------- */
 async function initDemandPage() {
   const root = $('#detail');
+  if (!root) return;
   const id = new URLSearchParams(location.search).get('id');
   if (!id) { root.innerHTML = '<p class="note">No card chosen. <a class="more" href="bills.html">See all bills</a></p>'; return; }
 
@@ -128,6 +129,7 @@ async function initDemandPage() {
   d = next;
   const owner = !!getOwner(d.id);
   const open = d.status === 'open';
+  const hidden = d.status === 'hidden';
   const left = Math.max(0, d.amount - d.raised);
   const confirmed = (d.contributions || []).filter((c) => c.status === 'confirmed');
   const pending = (d.contributions || []).filter((c) => c.status === 'pending');
@@ -218,7 +220,12 @@ async function initDemandPage() {
           <button class="btn ghost" type="submit">Send the dare</button>
           <p class="note sm">It goes on the card, public. They accept, then you pay. They decline, you are free.</p>
         </form>
-        ` : `
+        ` : hidden ? `
+        <div class="card pad">
+          <p class="eyebrow">Hidden</p>
+          <p class="note">Visitors reported this card, so it is off the board and cannot take money. The person who posted it can put it back with their own link.</p>
+          ${owner ? '<button class="btn" id="restoreCard">Put this card back</button>' : ''}
+        </div>` : `
         <div class="card pad">
           <p class="eyebrow">Satisfied</p>
           <p class="note">This one is done. The card stays up as proof.</p>
@@ -229,6 +236,29 @@ async function initDemandPage() {
 
   if (owner) root.insertAdjacentHTML('afterbegin', '<p class="ownerbar">You posted this card, so this browser can confirm contributions and answer dares. Keep this link to yourself. This page checks for new activity every 20 seconds. <button class="more" id="takeDown" style="margin-left:8px">Take this card down</button></p>');
   wireDetail(root, d);
+
+  if (!owner && (open || hidden)) {
+    root.insertAdjacentHTML('beforeend', '<p class="note sm" style="margin-top:20px">Something wrong with this card? <button class="more" id="reportCard">Report it</button></p>');
+    const rb = $('#reportCard', root);
+    rb.addEventListener('click', async () => {
+      rb.disabled = true;
+      try {
+        const out = await api('demands/' + encodeURIComponent(d.id) + '/report', { method: 'POST', body: JSON.stringify({}) });
+        toast(out.status === 'hidden' ? 'Reported. Enough separate reports have hidden this card.' : 'Reported. Three separate reports hide a card.');
+        paint((await api('demands/' + encodeURIComponent(d.id))).demand);
+      } catch (err) { toast(err.message, true); rb.disabled = false; }
+    });
+  }
+
+  const restoreBtn = $('#restoreCard', root);
+  if (restoreBtn) restoreBtn.addEventListener('click', async () => {
+    restoreBtn.disabled = true;
+    try {
+      await api('demands/' + encodeURIComponent(d.id) + '/restore', { method: 'POST', body: JSON.stringify({ ownerToken: getOwner(d.id) }) });
+      toast('Back on the board.');
+      paint((await api('demands/' + encodeURIComponent(d.id))).demand);
+    } catch (err) { toast(err.message, true); restoreBtn.disabled = false; }
+  });
 
   const takeDown = $('#takeDown');
   if (takeDown) takeDown.addEventListener('click', async () => {

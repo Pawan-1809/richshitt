@@ -48,6 +48,25 @@ function parseBody(req) {
   });
 }
 
+function sniffImage(buf) {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) return 'image/png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
+  return null;
+}
+
+/* the bytes decide the type, never the label the browser sent */
+function checkedImage(dataUrl, maxBytes) {
+  const img = dataUrlToBuffer(dataUrl);
+  if (!img) return { error: 'Upload a PNG, JPG or WebP image.' };
+  if (img.buf.length > maxBytes) return { error: 'That image is over ' + Math.round(maxBytes / 1048576 * 10) / 10 + ' MB. Use a smaller one.' };
+  const sniffed = sniffImage(img.buf);
+  if (!sniffed) return { error: 'That file is not really a PNG, JPG or WebP image.' };
+  if (sniffed !== img.type) return { error: 'That file is labelled ' + img.type + ' but its contents are ' + sniffed + '. Upload the actual image.' };
+  return { type: sniffed, buf: img.buf };
+}
+
 function dataUrlToBuffer(dataUrl) {
   const m = /^data:([a-z/+.-]+);base64,(.+)$/i.exec(String(dataUrl || ''));
   if (!m) return null;
@@ -148,7 +167,7 @@ async function listDemands(status) {
     if (!b.pathname.endsWith('.json')) continue;
     const rec = await readJson(b.pathname);
     if (!rec || !rec.id) continue;
-    if (rec.status === 'deleted') continue;
+    if (rec.status === 'deleted' || rec.status === 'hidden') continue;
     if (status && rec.status !== status) continue;
     rows.push(publicView(rec));
   }
@@ -184,9 +203,8 @@ async function createDemand(req, res) {
   if (payeeType === 'upi') {
     payee.upiId = upiId;
   } else {
-    const img = dataUrlToBuffer(body.qrImage);
-    if (!img) return send(res, 400, { error: 'Upload a PNG, JPG or WebP image of your payment QR.' });
-    if (img.buf.length > MAX_QR_BYTES) return send(res, 400, { error: 'That QR image is over 2 MB. Use a smaller one.' });
+    const img = checkedImage(body.qrImage, MAX_QR_BYTES);
+    if (img.error) return send(res, 400, { error: img.error });
     const ext = IMAGE_TYPES[img.type];
     const blob = await put(`qr/${did}.${ext}`, img.buf, {
       access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: img.type,
@@ -274,7 +292,9 @@ async function contribute(req, res, did) {
   const body = await parseBody(req);
   const rec = await loadDemand(did);
   if (!rec) return send(res, 404, { error: 'Not found.' });
-  if (rec.status === 'satisfied') return send(res, 409, { error: 'This one is already satisfied.' });
+  if (rec.status !== 'open') {
+    return send(res, 409, { error: rec.status === 'satisfied' ? 'This one is already satisfied.' : 'This card is not open right now.' });
+  }
 
   const amount = Math.round(Number(body.amount));
   if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) {
@@ -290,9 +310,8 @@ async function contribute(req, res, did) {
     if (!credit.name) return send(res, 400, { error: 'Add the name you want shown, or pick anonymous.' });
   }
 
-  const proof = dataUrlToBuffer(body.proof);
-  if (!proof) return send(res, 400, { error: 'Attach a screenshot of the payment. Without it the contribution cannot count.' });
-  if (proof.buf.length > MAX_QR_BYTES) return send(res, 400, { error: 'That screenshot is over 2 MB.' });
+  const proof = checkedImage(body.proof, MAX_QR_BYTES);
+  if (proof.error) return send(res, 400, { error: proof.error.indexOf('over') > -1 ? 'That screenshot is over 2 MB.' : 'Attach a real PNG, JPG or WebP screenshot of the payment. Without it the contribution cannot count.' });
 
   const cid = id();
   const ext = IMAGE_TYPES[proof.type];
@@ -300,8 +319,8 @@ async function contribute(req, res, did) {
     access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: proof.type,
   });
   if (mode === 'photo') {
-    const img = dataUrlToBuffer(body.photo);
-    if (img && img.buf.length <= MAX_PHOTO_BYTES) {
+    const img = checkedImage(body.photo, MAX_PHOTO_BYTES);
+    if (!img.error) {
       const blob = await put(`credit/${did}-${cid}.${IMAGE_TYPES[img.type]}`, img.buf, {
         access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: img.type,
       });
@@ -343,6 +362,36 @@ async function respondContribution(req, res, did, cid) {
   return send(res, 200, { demand: publicView(rec) });
 }
 
+async function reportDemand(req, res, did) {
+  if (!(await underRateLimit(req))) {
+    return send(res, 429, { error: 'Too many reports from here in the last hour. Try again later.' });
+  }
+  const rec = await loadDemand(did);
+  if (!rec || rec.status === 'deleted') return send(res, 404, { error: 'Not found.' });
+  const iph = sha(ipOf(req)).slice(0, 24);
+  if (iph === rec.ipHash) return send(res, 400, { error: 'You posted this card. Use your own link to take it down.' });
+  rec.reports = rec.reports || [];
+  if (!rec.reports.some((r) => r.ipHash === iph)) rec.reports.push({ ipHash: iph, at: now() });
+  const distinct = new Set(rec.reports.map((r) => r.ipHash)).size;
+  if (distinct >= 3 && rec.status === 'open') { rec.status = 'hidden'; rec.hiddenAt = now(); }
+  await saveDemand(rec);
+  return send(res, 200, { ok: true, reports: distinct, status: rec.status });
+}
+
+async function restoreDemand(req, res, did) {
+  const body = await parseBody(req);
+  const rec = await loadDemand(did);
+  if (!rec) return send(res, 404, { error: 'Not found.' });
+  if (!body.ownerToken || sha(body.ownerToken) !== rec.ownerTokenHash) {
+    return send(res, 403, { error: 'Only the person who posted this card can put it back.' });
+  }
+  rec.reports = [];
+  rec.hiddenAt = null;
+  if (rec.status === 'hidden') rec.status = 'open';
+  await saveDemand(rec);
+  return send(res, 200, { demand: publicView(rec) });
+}
+
 /* ---------- router ---------- */
 
 module.exports = async function handler(req, res) {
@@ -378,6 +427,12 @@ module.exports = async function handler(req, res) {
       }
       if (req.method === 'DELETE' && parts.length === 2) {
         return await deleteDemand(req, res, did);
+      }
+      if (req.method === 'POST' && parts[2] === 'report' && parts.length === 3) {
+        return await reportDemand(req, res, did);
+      }
+      if (req.method === 'POST' && parts[2] === 'restore' && parts.length === 3) {
+        return await restoreDemand(req, res, did);
       }
       if (req.method === 'POST' && parts[2] === 'contribute' && parts.length === 3) {
         return await contribute(req, res, did);
