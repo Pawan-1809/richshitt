@@ -69,11 +69,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:60;opa
 /* hero */
 .hero{position:relative;padding:56px 0 40px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1fr;gap:26px;align-items:center}
-@media(min-width:960px){.hero{padding:72px 0 56px}.hero-grid{grid-template-columns:1.25fr .75fr;gap:34px}}
+@media(min-width:960px){.hero{padding:64px 0 48px}.hero-grid{grid-template-columns:1.5fr .5fr;gap:40px}}
 .kick{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 18px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(46,184,114,.5);animation:pulse 2.6s infinite;flex:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,184,114,.45)}70%{box-shadow:0 0 0 9px rgba(46,184,114,0)}100%{box-shadow:0 0 0 0 rgba(46,184,114,0)}}
-h1.hero-t{font-size:clamp(32px,4.7vw,58px);margin:0 0 18px}
+h1.hero-t{font-size:clamp(26px,3.5vw,44px);margin:0 0 18px;max-width:22ch}
 h1.hero-t .l{display:block}
 h1.hero-t .l.grey{color:#6E6C67}
 .cta-row{display:grid;grid-template-columns:1fr;gap:8px;max-width:460px;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;padding:6px;margin:0 0 14px}
