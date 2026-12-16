@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill daalo, richShitt</title>
+<meta name="description" content="Bill ya wish, dono daal sakte ho. Pehle ek insaan padhega.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F2F0EB'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%230A0A0A'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg>
+      richShitt
+    </a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
+      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#F2F0EB" stroke-width="1.6"/></svg>
+    </button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="bills.html">Bills</a>
+      <a href="post.html">Bill daalo</a>
+      <a href="club.html">Club</a>
+      <a href="faq.html">Sawaal</a>
+      <a class="btn sm" href="post.html">Club join karo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:34px">
+  <p class="kick"><span class="dot"></span> Review fee ₹399 · reject hua to wapas</p>
+  <h1 class="disp" style="font-size:clamp(34px,6.4vw,62px);margin:0 0 12px;max-width:16ch">Apna bill daalo.</h1>
+  <p class="lede">Do minute lagenge. Uske baad ek insaan padhega, average 6 ghante, kyunki wo bhi chai peene jaata hai.</p>
+
+  <form class="form" id="postForm" novalidate>
+    <div id="formFields">
+      <div class="field">
+        <label for="pkind">Kya daal raha hai?</label>
+        <div class="seg" id="pkind">
+          <button type="button" data-kind="bill" aria-pressed="true"><b>Bill</b><span>Document hai. Amount pakka.</span></button>
+          <button type="button" data-kind="wish" aria-pressed="false"><b>Wish</b><span>Document nahi. Dena optional.</span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pname">Tera naam</label>
+        <input id="pname" name="name" type="text" placeholder="Rohit" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="pcity">Sheher</label>
+        <input id="pcity" name="city" type="text" placeholder="Kanpur" autocomplete="address-level2">
+      </div>
+
+      <div class="field">
+        <label for="pamount">Kitna chahiye</label>
+        <input id="pamount" name="amount" type="number" min="1" max="100000" placeholder="4200" inputmode="numeric">
+      </div>
+
+      <div class="field">
+        <label for="pstory">Kahani, do line me</label>
+        <textarea id="pstory" name="story" placeholder="Kirana wale ka bill hai. Teen mahine se udaar chadh raha hai. Sharma ji ne list bhi bhej di."></textarea>
+      </div>
+
+      <div class="field" id="docField">
+        <label for="pdoc">Document (bill ka photo)</label>
+        <input id="pdoc" name="doc" type="file" accept="image/*,.pdf">
+        <p class="note" style="font-size:12px;margin:0">Document sirf reviewer dekhta hai. Public me kabhi nahi.</p>
+      </div>
+
+      <div class="card" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span>Review fee</span><b style="font-variant-numeric:tabular-nums">₹399</b></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span>Dost laaye to</span><b style="color:var(--stick-mint)">₹0</b></div>
+        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0;border-top:1px solid var(--line);margin-top:6px"><span>Total</span><b style="font-variant-numeric:tabular-nums">₹399</b></div>
+      </div>
+
+      <button class="btn" type="submit" style="width:100%">Review ke liye bhejo</button>
+      <p class="note" style="font-size:12px;margin:0">Demo site: kuch bhi submit nahi hota, koi fee nahi katti. Button dabao aur dekh lo.</p>
+    </div>
+
+    <div class="review" id="review" aria-live="polite">
+      <span class="stick mint">Queue me</span>
+      <h3 style="margin-top:16px"><span data-name>Rohit</span>, tera <span data-kind>Bill</span> queue me hai.</h3>
+      <p>Aage 4 log hain. Average wait 6 ghante. Approve hua to notification aayega, aur haan, wo notification bhi fictional hai.</p>
+      <div class="bar" style="margin:14px 0"><i style="width:18%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)">
+        <span>Bheja gaya</span><span>Insaan padh raha hai</span><span>Live</span>
+      </div>
+      <div style="margin-top:18px;padding:14px;border:1px solid var(--line2);border-radius:12px">
+        <p class="eyebrow" style="margin:0 0 6px">Tera post</p>
+        <p style="margin:0;font:700 20px/1.2 var(--disp);letter-spacing:-.02em" data-amt>₹, </p>
+        <p class="note" style="margin:6px 0 0;font-size:13px">Amount aur story jo tu bhar ke aaya. Document reviewer ke paas.</p>
+      </div>
+      <button class="btn ghost" style="width:100%;margin-top:18px" type="button" id="backToForm">Form pe wapas</button>
+    </div>
+  </form>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2 style="font-size:clamp(28px,4.6vw,44px)">Kya chalega, kya nahi.</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="n">✓</span><div><b>Chalega</b><span>Kirana, bijli, paani, EMI, medical, exam fee, school fee, kiraya, repair.</span></div></li>
+      <li><span class="n">✓</span><div><b>Chalega (wish)</b><span>Console, trip, cycle, bat, lehenga, shaadi ka khaana.</span></div></li>
+      <li><span class="n">✗</span><div><b>Nahi chalega</b><span>Doosre ka bill, edited receipt, "business capital", aur wahi bill dobara.</span></div></li>
+    </ol>
+    <p class="note mt24">Fraud pe account ban. Permanent. Aur hum usse dobara join karne nahi dete, thoda bura lagta hai, par theek hai.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fcol"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a><span>India ka bill-swipe club.<br>Poora fictional.</span></div>
+      <div class="fcol"><h5>Product</h5><a href="bills.html">Bills</a><a href="post.html">Bill daalo</a><a href="club.html">Club</a></div>
+      <div class="fcol"><h5>Company</h5><a href="faq.html">Sawaal</a><a href="faq.html#parody">Parody notice</a></div>
+    </div>
+    <p class="legal">Parody notice: richShitt ek satire project hai. Saare log, bills aur brands banaye hue hain. Koi payment nahi hota, koi data save nahi hota.</p>
+  </div>
+</footer>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
