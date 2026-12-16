@@ -424,6 +424,7 @@ function initPostPage() {
       $('#formFields').hidden = true;
       $('#posted').hidden = false;
       $('#postedLink').href = 'demand.html?id=' + encodeURIComponent(out.demand.id);
+      if ($('#postedGo')) $('#postedGo').href = 'demand.html?id=' + encodeURIComponent(out.demand.id);
       $('#postedLink').textContent = location.origin + '/demand.html?id=' + out.demand.id;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
