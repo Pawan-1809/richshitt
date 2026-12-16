@@ -101,6 +101,26 @@ async function writeJson(pathname, obj) {
 
 const demandPath = (did) => `demands/${did}.json`;
 
+/* ---------- read-your-writes ----------
+   Blob reads can trail a write by a moment. Anything this instance wrote is
+   kept here and wins over an older copy, so a confirm, a report or a hide is
+   never served stale back to the person who just did it. */
+const RECENT_MAX = 500;
+const recent = new Map();
+
+function remember(rec) {
+  recent.delete(rec.id);
+  recent.set(rec.id, rec);
+  if (recent.size > RECENT_MAX) recent.delete(recent.keys().next().value);
+}
+
+function freshest(rec, did) {
+  const local = recent.get(did);
+  if (!local) return rec;
+  if (!rec) return local;
+  return local.updatedAt && rec.updatedAt && local.updatedAt >= rec.updatedAt ? local : rec;
+}
+
 /* ---------- rate limit ---------- */
 
 async function underRateLimit(req) {
@@ -150,34 +170,64 @@ function publicView(d) {
 
 async function loadDemand(did) {
   const rec = await readJson(demandPath(did));
-  if (!rec || rec.id !== did) return null;
-  return rec;
+  if (rec && rec.id !== did) return null;
+  return freshest(rec, did) || null;
 }
 
 async function saveDemand(rec) {
   rec.updatedAt = now();
   await writeJson(demandPath(rec.id), rec);
+  remember(rec);
   return rec;
 }
 
-async function listDemands(status) {
+/* ---------- board cache ----------
+   One list plus one read per card is the expensive part of a board load, and on
+   Hobby blob advanced operations are capped at 2,000 a month. The board list is
+   held in memory for 30 seconds per warm instance. Card pages are never cached,
+   every write clears the cache, and a caller can ask for a fresh read. */
+const BOARD_TTL_MS = 30 * 1000;
+let boardCache = { at: 0, rows: null, inflight: null };
+
+function dropBoardCache() { boardCache = { at: 0, rows: null, inflight: null }; }
+
+async function readBoard() {
   const { blobs } = await list({ prefix: 'demands/', limit: 1000 });
   const rows = [];
   for (const b of blobs) {
     if (!b.pathname.endsWith('.json')) continue;
-    const rec = await readJson(b.pathname);
+    const id = b.pathname.replace(/^demands\//, '').replace(/\.json$/, '');
+    const rec = freshest(await readJson(b.pathname), id);
     if (!rec || !rec.id) continue;
     if (rec.status === 'deleted' || rec.status === 'hidden') continue;
-    if (status && rec.status !== status) continue;
     rows.push(publicView(rec));
   }
   rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   return rows;
 }
 
+/* returns { rows, cached } */
+async function boardRows(fresh) {
+  const warm = boardCache.rows && Date.now() - boardCache.at < BOARD_TTL_MS;
+  if (!fresh && warm) return { rows: boardCache.rows, cached: true };
+  if (boardCache.inflight) return { rows: await boardCache.inflight, cached: true };
+  const p = readBoard();
+  boardCache.inflight = p;
+  try {
+    const rows = await p;
+    boardCache = { at: Date.now(), rows, inflight: null };
+    return { rows, cached: false };
+  } catch (err) {
+    boardCache.inflight = null;
+    if (boardCache.rows) return { rows: boardCache.rows, cached: true }; /* stale beats broken */
+    throw err;
+  }
+}
+
 /* ---------- handlers ---------- */
 
 async function createDemand(req, res) {
+  dropBoardCache();
   if (!(await underRateLimit(req))) {
     return send(res, 429, { error: 'Too many posts from here in the last hour. Try again later.' });
   }
@@ -231,6 +281,7 @@ async function createDemand(req, res) {
 }
 
 async function addDare(req, res, did) {
+  dropBoardCache();
   if (!(await underRateLimit(req))) {
     return send(res, 429, { error: 'Too many dares from here in the last hour. Try again later.' });
   }
@@ -251,6 +302,7 @@ async function addDare(req, res, did) {
 }
 
 async function respondDare(req, res, did, dareId) {
+  dropBoardCache();
   const body = await parseBody(req);
   const action = body.action === 'accept' ? 'accepted' : body.action === 'decline' ? 'declined' : null;
   if (!action) return send(res, 400, { error: 'Say accept or decline.' });
@@ -269,6 +321,7 @@ async function respondDare(req, res, did, dareId) {
 }
 
 async function deleteDemand(req, res, did) {
+  dropBoardCache();
   const body = await parseBody(req);
   const rec = await loadDemand(did);
   if (!rec) return send(res, 404, { error: 'Not found.' });
@@ -288,6 +341,7 @@ async function deleteDemand(req, res, did) {
 }
 
 async function contribute(req, res, did) {
+  dropBoardCache();
   if (!(await underRateLimit(req))) {
     return send(res, 429, { error: 'Too many contributions from here in the last hour. Try again later.' });
   }
@@ -304,6 +358,7 @@ async function contribute(req, res, did) {
   }
   const left = rec.amount - raisedOf(rec);
   if (left <= 0) return send(res, 409, { error: 'This one is already covered.' });
+  if (amount > left) return send(res, 400, { error: 'That is more than what is left on this card. It only needs ' + left + '.' });
 
   const mode = body.mode === 'name' ? 'name' : body.mode === 'photo' ? 'photo' : 'anon';
   const credit = { mode };
@@ -340,6 +395,7 @@ async function contribute(req, res, did) {
 }
 
 async function respondContribution(req, res, did, cid) {
+  dropBoardCache();
   const body = await parseBody(req);
   const action = body.action === 'confirm' ? 'confirmed' : body.action === 'reject' ? 'rejected' : null;
   if (!action) return send(res, 400, { error: 'Say confirm or reject.' });
@@ -365,6 +421,7 @@ async function respondContribution(req, res, did, cid) {
 }
 
 async function reportDemand(req, res, did) {
+  dropBoardCache();
   if (!(await underRateLimit(req))) {
     return send(res, 429, { error: 'Too many reports from here in the last hour. Try again later.' });
   }
@@ -385,10 +442,11 @@ async function reportDemand(req, res, did) {
     rec.hiddenAt = now();
     await saveDemand(rec);
   }
-  return send(res, 200, { ok: true, reports: distinct, status: rec.status === 'hidden' ? 'hidden' : rec.status });
+  return send(res, 200, { ok: true, reports: distinct, status: rec.status === 'hidden' ? 'hidden' : rec.status, demand: publicView(rec) });
 }
 
 async function restoreDemand(req, res, did) {
+  dropBoardCache();
   const body = await parseBody(req);
   const rec = await loadDemand(did);
   if (!rec) return send(res, 404, { error: 'Not found.' });
@@ -419,8 +477,11 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET' && parts[0] === 'demands' && parts.length === 1) {
       const status = url.searchParams.get('status');
-      const rows = await listDemands(status === 'satisfied' ? 'satisfied' : status === 'open' ? 'open' : null);
-      return send(res, 200, { demands: rows });
+      const want = status === 'satisfied' ? 'satisfied' : status === 'open' ? 'open' : null;
+      const fresh = url.searchParams.get('fresh') === '1';
+      const { rows, cached } = await boardRows(fresh);
+      res.setHeader('x-board-cache', cached ? 'hit' : 'miss');
+      return send(res, 200, { demands: want ? rows.filter((d) => d.status === want) : rows });
     }
     if (req.method === 'POST' && parts[0] === 'demands' && parts.length === 1) {
       return await createDemand(req, res);

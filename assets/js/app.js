@@ -24,6 +24,23 @@ function timeAgo(iso) {
   return d + (d === 1 ? ' day ago' : ' days ago');
 }
 
+/* The board list may be up to 30 seconds old on the server. Any write by this
+   visitor marks it dirty, so the next board page they open asks for a fresh read. */
+const boardDirty = (() => {
+  try {
+    const v = sessionStorage.getItem('richshitt:boardDirty') === '1';
+    if (v) sessionStorage.removeItem('richshitt:boardDirty');
+    return v;
+  } catch { return false; }
+})();
+
+function boardPath(status) {
+  const q = [];
+  if (status) q.push('status=' + encodeURIComponent(status));
+  if (boardDirty) q.push('fresh=1');
+  return 'demands' + (q.length ? '?' + q.join('&') : '');
+}
+
 async function api(path, opts = {}) {
   const res = await fetch('/api/' + path, {
     headers: opts.body ? { 'content-type': 'application/json' } : undefined,
@@ -32,6 +49,9 @@ async function api(path, opts = {}) {
   let body = null;
   try { body = await res.json(); } catch { body = null; }
   if (!res.ok) throw new Error((body && body.error) || 'Request failed (' + res.status + ')');
+  if (opts.method && opts.method !== 'GET') {
+    try { sessionStorage.setItem('richshitt:boardDirty', '1'); } catch {}
+  }
   return body;
 }
 
@@ -106,7 +126,7 @@ function demandCard(d, opts = {}) {
 async function renderList(el, status, emptyHtml) {
   el.innerHTML = '<p class="note">Loading…</p>';
   try {
-    const { demands } = await api('demands' + (status ? '?status=' + status : ''));
+    const { demands } = await api(boardPath(status));
     if (!demands.length) { el.innerHTML = emptyHtml; return; }
     el.innerHTML = demands.map((d) => demandCard(d)).join('');
   } catch (err) {
@@ -235,7 +255,7 @@ async function initDemandPage() {
     </div>`;
 
   if (owner) root.insertAdjacentHTML('afterbegin', '<p class="ownerbar">You posted this card, so this browser can confirm contributions and answer dares. Keep this link to yourself. This page checks for new activity every 20 seconds. <button class="more" id="takeDown" style="margin-left:8px">Take this card down</button></p>');
-  wireDetail(root, d);
+  wireDetail(root, d, paint);
 
   if (!owner && (open || hidden)) {
     root.insertAdjacentHTML('beforeend', '<p class="note sm" style="margin-top:20px">Something wrong with this card? <button class="more" id="reportCard">Report it</button></p>');
@@ -245,7 +265,7 @@ async function initDemandPage() {
       try {
         const out = await api('demands/' + encodeURIComponent(d.id) + '/report', { method: 'POST', body: JSON.stringify({}) });
         toast(out.status === 'hidden' ? 'Reported. Enough separate reports have hidden this card.' : 'Reported. Three separate reports hide a card.');
-        paint((await api('demands/' + encodeURIComponent(d.id))).demand);
+        paint(out.demand);
       } catch (err) { toast(err.message, true); rb.disabled = false; }
     });
   }
@@ -254,9 +274,9 @@ async function initDemandPage() {
   if (restoreBtn) restoreBtn.addEventListener('click', async () => {
     restoreBtn.disabled = true;
     try {
-      await api('demands/' + encodeURIComponent(d.id) + '/restore', { method: 'POST', body: JSON.stringify({ ownerToken: getOwner(d.id) }) });
+      const out = await api('demands/' + encodeURIComponent(d.id) + '/restore', { method: 'POST', body: JSON.stringify({ ownerToken: getOwner(d.id) }) });
       toast('Back on the board.');
-      paint((await api('demands/' + encodeURIComponent(d.id))).demand);
+      paint(out.demand);
     } catch (err) { toast(err.message, true); restoreBtn.disabled = false; }
   });
 
@@ -316,7 +336,7 @@ function fileToDataUrl(file, maxBytes) {
   });
 }
 
-function wireDetail(root, d) {
+function wireDetail(root, d, repaint) {
   let mode = 'anon';
   $$('[data-credit]', root).forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.credit;
@@ -339,7 +359,7 @@ function wireDetail(root, d) {
       const proof = await fileToDataUrl($('#cproof').files[0], 2 * 1024 * 1024);
       let photo = null;
       if (mode === 'photo') photo = await fileToDataUrl($('#cphoto').files[0], 1.5 * 1024 * 1024);
-      await api('demands/' + encodeURIComponent(d.id) + '/contribute', {
+      const out = await api('demands/' + encodeURIComponent(d.id) + '/contribute', {
         method: 'POST',
         body: JSON.stringify({
           amount: Number($('#camount').value),
@@ -349,7 +369,7 @@ function wireDetail(root, d) {
         }),
       });
       toast('Sent. It counts once the poster confirms it arrived.');
-      setTimeout(() => location.reload(), 900);
+      repaint(out.demand);
     } catch (err) { toast(err.message, true); btn.disabled = false; }
   });
 
@@ -359,23 +379,23 @@ function wireDetail(root, d) {
     const btn = df.querySelector('button[type=submit]');
     btn.disabled = true;
     try {
-      await api('demands/' + encodeURIComponent(d.id) + '/dare', {
+      const out = await api('demands/' + encodeURIComponent(d.id) + '/dare', {
         method: 'POST', body: JSON.stringify({ text: $('#dtext').value }),
       });
       toast('Dare posted on the card.');
-      setTimeout(() => location.reload(), 800);
+      repaint(out.demand);
     } catch (err) { toast(err.message, true); btn.disabled = false; }
   });
 
   $$('[data-confirm],[data-reject]', root).forEach((b) => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
-      await api(`demands/${encodeURIComponent(d.id)}/contrib/${b.dataset.confirm || b.dataset.reject}/respond`, {
+      const out = await api(`demands/${encodeURIComponent(d.id)}/contrib/${b.dataset.confirm || b.dataset.reject}/respond`, {
         method: 'POST',
         body: JSON.stringify({ action: b.dataset.confirm ? 'confirm' : 'reject', ownerToken: getOwner(d.id) }),
       });
       toast('Updated.');
-      setTimeout(() => location.reload(), 700);
+      repaint(out.demand);
     } catch (err) { toast(err.message, true); b.disabled = false; }
   }));
 
@@ -459,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prev) renderList(prev, 'satisfied', `<p class="note">Nothing satisfied yet. The first confirmed bill lands here.</p>`);
 
   const stats = $('#stats');
-  if (stats) api('demands').then(({ demands }) => {
+  if (stats) api(boardPath()).then(({ demands }) => {
     const raised = demands.reduce((n, d) => n + d.raised, 0);
     const payers = demands.reduce((n, d) => n + d.contributions.filter((c) => c.status === 'confirmed').length, 0);
     $('#statRaised').textContent = inr(raised);
