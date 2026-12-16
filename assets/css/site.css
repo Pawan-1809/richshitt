@@ -102,8 +102,13 @@ h1.hero-t .l.grey{color:#6E6C67}
 .deck .card{position:absolute;inset:0;box-shadow:0 30px 60px -28px rgba(0,0,0,.95);display:flex;flex-direction:column;overflow:hidden}
 .deck .card-ph{flex:1;aspect-ratio:auto;min-height:0}
 .deck .card-b{flex:none}
-.deck .card:nth-child(1){transform:rotate(-7deg) translate(-8px,6px);z-index:1;opacity:.72}
-.deck .card:nth-child(2){transform:rotate(4deg) translate(10px,-4px);z-index:2;opacity:.9}
+.deck .card:nth-child(1){transform:rotate(-6.5deg) translate(-18px,12px);z-index:1}
+.deck .card:nth-child(2){transform:rotate(3.5deg) translate(16px,-6px);z-index:2}
+.deck .card:not(:last-child) .card-b,
+.deck .card:not(:last-child) .badge,
+.deck .card:not(:last-child) .stick{display:none}
+.deck .card:not(:last-child){filter:brightness(.55) saturate(.8)}
+.deck .card:not(:last-child) .card-ph{flex:1;min-height:0}
 .deck .card:nth-child(3){transform:rotate(-1.5deg);z-index:3}
 @media(max-width:959px){.deck{height:clamp(340px,86vw,430px)}}
 
