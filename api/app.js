@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { put, list, head } = require('@vercel/blob');
+const { put, list, head, del } = require('@vercel/blob');
 
 const MAX_QR_BYTES = 2 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 1.5 * 1024 * 1024;
@@ -239,7 +239,9 @@ async function addDare(req, res, did) {
   if (text.length < 3) return send(res, 400, { error: 'Write the dare first.' });
   const rec = await loadDemand(did);
   if (!rec) return send(res, 404, { error: 'Not found.' });
-  if (rec.status !== 'open') return send(res, 409, { error: 'This card is already satisfied. Dares are closed.' });
+  if (rec.status !== 'open') {
+    return send(res, 409, { error: rec.status === 'satisfied' ? 'This card is already satisfied. Dares are closed.' : 'This card is not open right now.' });
+  }
   if ((rec.dares || []).length >= 20) return send(res, 409, { error: 'This card has enough dares already.' });
 
   const dare = { id: id(), text, createdAt: now(), status: 'pending' };
@@ -370,12 +372,20 @@ async function reportDemand(req, res, did) {
   if (!rec || rec.status === 'deleted') return send(res, 404, { error: 'Not found.' });
   const iph = sha(ipOf(req)).slice(0, 24);
   if (iph === rec.ipHash) return send(res, 400, { error: 'You posted this card. Use your own link to take it down.' });
-  rec.reports = rec.reports || [];
-  if (!rec.reports.some((r) => r.ipHash === iph)) rec.reports.push({ ipHash: iph, at: now() });
-  const distinct = new Set(rec.reports.map((r) => r.ipHash)).size;
-  if (distinct >= 3 && rec.status === 'open') { rec.status = 'hidden'; rec.hiddenAt = now(); }
-  await saveDemand(rec);
-  return send(res, 200, { ok: true, reports: distinct, status: rec.status });
+
+  /* one blob per reporter: no read-modify-write race between simultaneous reports */
+  await put(`reports/${did}-${iph}.json`, JSON.stringify({ at: now() }), {
+    access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 0,
+  });
+  const { blobs } = await list({ prefix: `reports/${did}-`, limit: 1000 });
+  const distinct = blobs.length;
+
+  if (distinct >= 3 && rec.status === 'open') {
+    rec.status = 'hidden';
+    rec.hiddenAt = now();
+    await saveDemand(rec);
+  }
+  return send(res, 200, { ok: true, reports: distinct, status: rec.status === 'hidden' ? 'hidden' : rec.status });
 }
 
 async function restoreDemand(req, res, did) {
@@ -385,7 +395,10 @@ async function restoreDemand(req, res, did) {
   if (!body.ownerToken || sha(body.ownerToken) !== rec.ownerTokenHash) {
     return send(res, 403, { error: 'Only the person who posted this card can put it back.' });
   }
-  rec.reports = [];
+  try {
+    const { blobs } = await list({ prefix: `reports/${did}-`, limit: 1000 });
+    if (blobs.length) await del(blobs.map((b) => b.url));
+  } catch { /* the card still comes back even if clearing reports fails */ }
   rec.hiddenAt = null;
   if (rec.status === 'hidden') rec.status = 'open';
   await saveDemand(rec);
