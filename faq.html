@@ -1,99 +1,77 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sawaal, richShitt</title>
-<meta name="description" content="Sab sawaal, seedhe jawab. Paisa kahan jaata hai, kitna lagta hai, aur kya public hota hai.">
+<title>How it works — richShitt</title>
+<meta name="description" content="The rules: who confirms a payment, how part payments work, what is stored.">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F2F0EB'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%230A0A0A'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="index.html">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg>
-      richShitt
-    </a>
-    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
-      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#F2F0EB" stroke-width="1.6"/></svg>
-    </button>
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#F2F0EB" stroke-width="1.6"/></svg></button>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="bills.html">Bills</a>
-      <a href="post.html">Bill daalo</a>
-      <a href="club.html">Club</a>
-      <a href="faq.html">Sawaal</a>
-      <a class="btn sm" href="post.html">Club join karo</a>
+      <a href="satisfied.html">Satisfied</a>
+      <a href="faq.html">How it works</a>
+      <a class="btn sm" href="post.html">Post a bill</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap" style="padding-top:34px">
-  <p class="kick"><span class="dot"></span> Sawaal · jawab · phir sawaal</p>
-  <h1 class="disp" style="font-size:clamp(34px,6.4vw,62px);margin:0 0 12px;max-width:16ch">Sab kuch poochh le.</h1>
-  <p class="lede">Yahan kuch chhupa nahi hai. Isliye hi ye site thodi chhoti lagti hai.</p>
+  <p class="kick"><span class="dot"></span> The rules, in full</p>
+  <h1 class="disp" style="font-size:clamp(32px,5.6vw,56px);margin:0 0 10px">How it works.</h1>
+  <p class="lede">Short version: someone posts a bill, someone else pays it on UPI, the poster confirms it arrived. Nobody here touches the money.</p>
 
   <div class="faq" style="margin-top:26px">
     <details open>
-      <summary>Ye asli site hai?</summary>
-      <div class="a"><p>Nahi. richShitt ek parody hai, ek satire project, jise ek asli fundraising app ke layout se inspiration mili. Koi payment nahi hota, koi account nahi banta, koi form submit nahi hota, koi data server pe nahi jaata.</p><p>Saare log, bills, brands, amounts aur thank-you messages banaye hue hain.</p></div>
+      <summary>Where does the money go?</summary>
+      <div class="a"><p>Straight from the payer's UPI app to the poster's UPI ID or QR. We never hold it, route it or see it, and we cannot reverse it.</p><p>Pay what you are happy to lose. If a story turns out to be false, the money is already gone and that is on the person who told it.</p></div>
+    </details>
+    <details id="confirm">
+      <summary>Who approves a screenshot?</summary>
+      <div class="a"><p>The person who posted the bill. Nobody else.</p><p>Here is the reasoning. There is no bank feed on this site, so a screenshot proves nothing on its own: anyone can upload a picture of a payment they never made. Accepting screenshots on trust would let anyone close any card and post a fake "satisfied" trophy. So a contribution is created as <b>pending</b>, the progress bar does not move, and it only becomes <b>confirmed</b> when the poster says the money actually landed.</p><p>The poster cannot game it either. Confirming money they never received only closes their own bill and marks it satisfied, which gains them nothing and costs them the chance to be paid.</p></div>
     </details>
     <details>
-      <summary>Mera gift kahan jaata hai?</summary>
-      <div class="a"><p>Asli version me: seedha us aadmi ke account me, payment partner ke through. Hum paisa hold nahi karte.</p><p>Is site pe: kahin nahi. Button dabane se sirf ek sticker aata hai aur ek thank-you bubble. Bas.</p></div>
+      <summary>How do part payments work?</summary>
+      <div class="a"><p>Anyone can contribute any amount, and several people can chip in on the same bill. Each contribution shows the amount, the credit name or photo (or anonymous) and the screenshot thumbnail. When the confirmed total reaches the amount asked for, the card closes by itself: grey, inactive, moved to Satisfied gareebs, and kept up as proof.</p><p>One person paying the whole thing works exactly the same way, just with one row in the list.</p></div>
     </details>
     <details>
-      <summary>Kitna lagta hai?</summary>
-      <div class="a"><p>Post daalne ka ₹399, one-time review fee, kyunki ek insaan baith ke document check karta hai. Reject hua to wapas. Fraud nikla to nahi.</p><p>Dene ka koi charge nahi. UPI pe zero extra, card pe 2.1% + ₹3.</p></div>
+      <summary>What is a dare?</summary>
+      <div class="a"><p>A payer can attach a dare to the card before paying, in public. The poster accepts or declines. Accepted, the payer pays. Declined, it stays on the card marked declined, and the payer looks exactly as serious as they were.</p><p>Dares are closed the moment the card is satisfied.</p></div>
     </details>
     <details>
-      <summary>Dene se kya milta hai?</summary>
-      <div class="a"><p>Tier: Member, Patron, Benefactor, Billionaire, Group chat ka Ambani. Jo bill poora hua uspe "Cleared by" stamp tere naam ka. City board pe naam. Ek card jo wallet me daal sakta hai.</p><p>Aur kuch nahi. Paisa wapas nahi milta, ye gift hai, loan nahi.</p></div>
+      <summary>What can I post?</summary>
+      <div class="a"><p>A bill that is yours, or a demand for something you need: rent, medicine, an exam fee, a repair, a wedding, a console. What you cannot post is someone else's bill, an edited receipt, the same bill twice, or anything with a card number or account number in the picture.</p></div>
+    </details>
+    <details id="data">
+      <summary>What do you store about me?</summary>
+      <div class="a"><p>For a post: the name or nickname you type, your city if you add it, the amount, what it is for, your reason if you write one, and your UPI ID or QR image. For a contribution: the amount, the credit name or photo you choose, and the payment screenshot you attach. Plus a one-way hash of your IP address, used only for rate limiting.</p><p>No account, no email, no password, no tracking pixels. Everything on a card is public by design, including your UPI ID and the screenshots.</p></div>
     </details>
     <details>
-      <summary>Gift kaise kaam karta hai?</summary>
-      <div class="a"><p>Tu ek post chunta hai, amount chunta hai, pay karta hai. Paisa us aadmi ko jaata hai. Jab wo pahunchta hai, tab count hota hai, "bhej diya" aur "pahunch gaya" do alag cheezein hain.</p></div>
+      <summary>Can someone edit or delete my card?</summary>
+      <div class="a"><p>No. When you post, this browser gets a private key for that card and keeps it locally. Only that browser can confirm contributions and answer dares. Nobody can edit the amount, the story or the payee details after posting.</p><p>Clear your browser data and you lose the ability to confirm payments on your own card. There is no recovery, because there is no account to recover.</p></div>
     </details>
     <details>
-      <summary>Bill asli hai, kaise pata chalega?</summary>
-      <div class="a"><p>Ek insaan har post padhta hai, bill ko original document se milata hai. Duplicate aur edited photo flag hote hain. Log report kar sakte hain. Fraud pe account ban, permanently.</p><p>Phir bhi: hum promise nahi kar sakte ki har kahani sach hai. Isliye utna hi de jo khush hoke de sake.</p></div>
+      <summary>What stops abuse?</summary>
+      <div class="a"><p>Eight posts an hour per connection and 400 across the site, image uploads capped at 2 MB and limited to PNG, JPG and WebP, field lengths capped, and no way to touch a card you did not post. That is the honest list. There is no identity check, so treat every card as a stranger's claim.</p></div>
     </details>
     <details>
-      <summary>Wish kya hota hai?</summary>
-      <div class="a"><p>Jo chahte ho par bill nahi hai, console, trip, lehenga, bat. Wish pe "Wish" likha hota hai, document nahi hota, aur dena poori tarah voluntary hai.</p><p>Naye account ₹25,000 tak maang sakte hain. Zyada chahiye to limit badhao, thoda fee, thoda zyada checking.</p></div>
-    </details>
-    <details>
-      <summary>Apna bill daal sakta hoon?</summary>
-      <div class="a"><p>Haan, bill ya wish, dono. Bill ke liye: kahani, photo, amount, document. Wish ke liye: kahani, apni photo, amount.</p></div>
-    </details>
-    <details id="rules">
-      <summary>Rules kya hain?</summary>
-      <div class="a">
-        <p>Ek: doosre ka bill nahi. Do: edited receipt nahi. Teen: wahi bill dobara nahi. Chaar: "business capital" nahi, ye bill aur wish ke liye hai, funding round ke liye nahi.</p>
-        <p>Paanch: 18 se kam umar nahi. Chheh: koi bhi paisa site ke bahar, kisi "agent" ke personal account me, nahi.</p>
-      </div>
-    </details>
-    <details>
-      <summary>Mere baare me kya public hota hai?</summary>
-      <div class="a"><p>Pehla naam, sheher, kahani, photo. Document, email, phone aur bank details kabhi public nahi. Anonymous bhi de sakta hai, anonymous post bhi kar sakta hai.</p></div>
-    </details>
-    <details id="parody">
-      <summary>Parody notice, poora</summary>
-      <div class="a">
-        <p><b>richShitt ek satire/parody project hai.</b> Ye kisi asli fundraising product ka hissa nahi hai, kisi company se affiliated nahi hai, aur kisi ka endorsement nahi hai. Bored Billionaires Club se ise sirf layout aur theme ke level pe inspiration mili hai; unka text, unki images, unka logo ya unka brand asset yahan use nahi hua.</p>
-        <p>Saare naam, brands, bills, amounts, leaderboards aur messages kalpanik hain. Kisi asli vyakti, company ya event se milte-julte hone ka matlab koi sambandh nahi.</p>
-        <p>Is site pe koi payment nahi hota, koi form submit nahi hota, koi cookie ya data save nahi hota. Koi asli paisa mat bhejo kisi ko bhi is site ke naam pe.</p>
-      </div>
+      <summary>Why "richShitt"?</summary>
+      <div class="a"><p>Because the grown-up names were taken. The board is serious, the name is not.</p></div>
     </details>
   </div>
 
   <section class="final">
-    <h2>Aur kuch?</h2>
+    <h2>That is everything.</h2>
     <div class="cta-row">
-      <a class="btn" href="bills.html">Bills dekho</a>
-      <a class="more" href="post.html">Apna bill daalo</a>
+      <a class="btn" href="post.html">Post a bill</a>
+      <a class="more" href="bills.html">See the bills</a>
     </div>
   </section>
 </main>
@@ -101,14 +79,13 @@
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div class="fcol"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a><span>India ka bill-swipe club.<br>Poora fictional.</span></div>
-      <div class="fcol"><h5>Product</h5><a href="bills.html">Bills</a><a href="post.html">Bill daalo</a><a href="club.html">Club</a></div>
-      <div class="fcol"><h5>Company</h5><a href="faq.html">Sawaal</a><a href="faq.html#parody">Parody notice</a></div>
+      <div class="fcol"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a><span>A board for bills.<br>We never hold the money.</span></div>
+      <div class="fcol"><h5>Board</h5><a href="bills.html">Open bills</a><a href="satisfied.html">Satisfied</a><a href="post.html">Post a bill</a></div>
+      <div class="fcol"><h5>Rules</h5><a href="faq.html">How it works</a><a href="faq.html#confirm">Who confirms</a><a href="faq.html#data">What we store</a></div>
     </div>
-    <p class="legal">Parody notice: richShitt ek satire project hai. Saare log, bills aur brands banaye hue hain. Koi payment nahi hota, koi data save nahi hota.</p>
+    <p class="legal">Money moves directly between people on UPI. We never hold, reverse or guarantee it. A bill is marked satisfied only when its poster confirms the money arrived. Everything on a card is public by design.</p>
   </div>
 </footer>
-
-<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

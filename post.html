@@ -1,127 +1,87 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bill daalo, richShitt</title>
-<meta name="description" content="Bill ya wish, dono daal sakte ho. Pehle ek insaan padhega.">
+<title>Post a bill — richShitt</title>
+<meta name="description" content="Post a bill or a demand with your UPI ID or payment QR. Two minutes, no account.">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F2F0EB'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%230A0A0A'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 </head>
 <body>
-
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="index.html">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg>
-      richShitt
-    </a>
-    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
-      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#F2F0EB" stroke-width="1.6"/></svg>
-    </button>
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="#F2F0EB" stroke-width="1.6"/></svg></button>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="bills.html">Bills</a>
-      <a href="post.html">Bill daalo</a>
-      <a href="club.html">Club</a>
-      <a href="faq.html">Sawaal</a>
-      <a class="btn sm" href="post.html">Club join karo</a>
+      <a href="satisfied.html">Satisfied</a>
+      <a href="faq.html">How it works</a>
+      <a class="btn sm" href="post.html">Post a bill</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap" style="padding-top:34px">
-  <p class="kick"><span class="dot"></span> Review fee ₹399 · reject hua to wapas</p>
-  <h1 class="disp" style="font-size:clamp(34px,6.4vw,62px);margin:0 0 12px;max-width:16ch">Apna bill daalo.</h1>
-  <p class="lede">Do minute lagenge. Uske baad ek insaan padhega, average 6 ghante, kyunki wo bhi chai peene jaata hai.</p>
+  <p class="kick"><span class="dot"></span> No account · no email · two minutes</p>
+  <h1 class="disp" style="font-size:clamp(32px,5.6vw,56px);margin:0 0 10px">Put it on the board.</h1>
+  <p class="lede">A bill or a demand. The amount and the way to pay you are the only things a rich person actually needs.</p>
 
-  <form class="form" id="postForm" novalidate>
+  <div id="posted" hidden>
+    <div class="card pad" style="max-width:620px">
+      <span class="stick mint">It is live</span>
+      <h2 style="font:750 26px/1.15 var(--disp);letter-spacing:-.025em;margin:18px 0 8px">Your bill is on the board.</h2>
+      <p class="note">This link is also your key: from this browser you can confirm payments and answer dares. Open it here, or copy it somewhere safe. There is no password to recover it with.</p>
+      <p><a id="postedLink" class="upid" href="#"></a></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <a class="btn" id="postedGo" href="#">Open my card</a>
+        <a class="btn ghost" href="bills.html">See the board</a>
+      </div>
+    </div>
+  </div>
+
+  <form class="form" id="postForm" style="margin-top:24px">
     <div id="formFields">
+      <div class="field"><label for="pname">What should they call you</label><input id="pname" maxlength="60" required placeholder="Arjun, or Arjun bhai, or Ghost"></div>
+      <div class="field"><label for="pcity">City (optional)</label><input id="pcity" maxlength="40" placeholder="Pune"></div>
+      <div class="field"><label for="pamount">How much do you need</label><input id="pamount" type="number" min="1" max="1000000" required placeholder="4200" inputmode="numeric"></div>
+      <div class="field"><label for="ppurpose">What is it for</label><input id="ppurpose" maxlength="120" required placeholder="Kirana bill, three months on credit"></div>
+      <div class="field"><label for="preason">Why you need it (optional, but it helps)</label><textarea id="preason" maxlength="600" placeholder="I lost the shop job in October. The shopkeeper has been patient. I would rather not test him further."></textarea></div>
+
       <div class="field">
-        <label for="pkind">Kya daal raha hai?</label>
-        <div class="seg" id="pkind">
-          <button type="button" data-kind="bill" aria-pressed="true"><b>Bill</b><span>Document hai. Amount pakka.</span></button>
-          <button type="button" data-kind="wish" aria-pressed="false"><b>Wish</b><span>Document nahi. Dena optional.</span></button>
+        <label>How should they pay you</label>
+        <div class="seg">
+          <button type="button" data-payee="upi" aria-pressed="true"><b>UPI ID</b><span>name@bank</span></button>
+          <button type="button" data-payee="qr" aria-pressed="false"><b>Payment QR</b><span>Upload your QR image</span></button>
         </div>
       </div>
+      <div class="field" id="upiField"><label for="pupi">Your UPI ID</label><input id="pupi" maxlength="90" placeholder="arjun.k@okhdfcbank">
+        <p class="note sm">Check it twice. A wrong ID sends someone's money to a stranger.</p></div>
+      <div class="field" id="qrField" hidden><label for="pqr">Your payment QR image</label><input id="pqr" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="note sm">PNG, JPG or WebP, up to 2 MB. Screenshot it from any UPI app.</p></div>
 
-      <div class="field">
-        <label for="pname">Tera naam</label>
-        <input id="pname" name="name" type="text" placeholder="Rohit" autocomplete="name">
+      <div class="card pad">
+        <p class="eyebrow">Before you post</p>
+        <p class="note" style="font-size:14px">Your name, city, amount, what it is for, your reason, and your UPI ID or QR are all <b style="color:var(--ink)">public</b> on the card. That is how a stranger can pay you. Do not post a friend's bill, a bill that is not yours, or anything with an account number or card number on it.</p>
       </div>
 
-      <div class="field">
-        <label for="pcity">Sheher</label>
-        <input id="pcity" name="city" type="text" placeholder="Kanpur" autocomplete="address-level2">
-      </div>
-
-      <div class="field">
-        <label for="pamount">Kitna chahiye</label>
-        <input id="pamount" name="amount" type="number" min="1" max="100000" placeholder="4200" inputmode="numeric">
-      </div>
-
-      <div class="field">
-        <label for="pstory">Kahani, do line me</label>
-        <textarea id="pstory" name="story" placeholder="Kirana wale ka bill hai. Teen mahine se udaar chadh raha hai. Sharma ji ne list bhi bhej di."></textarea>
-      </div>
-
-      <div class="field" id="docField">
-        <label for="pdoc">Document (bill ka photo)</label>
-        <input id="pdoc" name="doc" type="file" accept="image/*,.pdf">
-        <p class="note" style="font-size:12px;margin:0">Document sirf reviewer dekhta hai. Public me kabhi nahi.</p>
-      </div>
-
-      <div class="card" style="padding:16px">
-        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span>Review fee</span><b style="font-variant-numeric:tabular-nums">₹399</b></div>
-        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0"><span>Dost laaye to</span><b style="color:var(--stick-mint)">₹0</b></div>
-        <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0;border-top:1px solid var(--line);margin-top:6px"><span>Total</span><b style="font-variant-numeric:tabular-nums">₹399</b></div>
-      </div>
-
-      <button class="btn" type="submit" style="width:100%">Review ke liye bhejo</button>
-      <p class="note" style="font-size:12px;margin:0">Demo site: kuch bhi submit nahi hota, koi fee nahi katti. Button dabao aur dekh lo.</p>
-    </div>
-
-    <div class="review" id="review" aria-live="polite">
-      <span class="stick mint">Queue me</span>
-      <h3 style="margin-top:16px"><span data-name>Rohit</span>, tera <span data-kind>Bill</span> queue me hai.</h3>
-      <p>Aage 4 log hain. Average wait 6 ghante. Approve hua to notification aayega, aur haan, wo notification bhi fictional hai.</p>
-      <div class="bar" style="margin:14px 0"><i style="width:18%"></i></div>
-      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)">
-        <span>Bheja gaya</span><span>Insaan padh raha hai</span><span>Live</span>
-      </div>
-      <div style="margin-top:18px;padding:14px;border:1px solid var(--line2);border-radius:12px">
-        <p class="eyebrow" style="margin:0 0 6px">Tera post</p>
-        <p style="margin:0;font:700 20px/1.2 var(--disp);letter-spacing:-.02em" data-amt>₹, </p>
-        <p class="note" style="margin:6px 0 0;font-size:13px">Amount aur story jo tu bhar ke aaya. Document reviewer ke paas.</p>
-      </div>
-      <button class="btn ghost" style="width:100%;margin-top:18px" type="button" id="backToForm">Form pe wapas</button>
+      <button class="btn" type="submit" style="width:100%">Put it on the board</button>
+      <p class="note sm">Eight posts an hour per connection. No account, so no way to edit it later beyond confirming what arrived.</p>
     </div>
   </form>
-
-  <section class="sec">
-    <div class="sec-head">
-      <h2 style="font-size:clamp(28px,4.6vw,44px)">Kya chalega, kya nahi.</h2>
-    </div>
-    <ol class="steps">
-      <li><span class="n">✓</span><div><b>Chalega</b><span>Kirana, bijli, paani, EMI, medical, exam fee, school fee, kiraya, repair.</span></div></li>
-      <li><span class="n">✓</span><div><b>Chalega (wish)</b><span>Console, trip, cycle, bat, lehenga, shaadi ka khaana.</span></div></li>
-      <li><span class="n">✗</span><div><b>Nahi chalega</b><span>Doosre ka bill, edited receipt, "business capital", aur wahi bill dobara.</span></div></li>
-    </ol>
-    <p class="note mt24">Fraud pe account ban. Permanent. Aur hum usse dobara join karne nahi dete, thoda bura lagta hai, par theek hai.</p>
-  </section>
 </main>
 
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div class="fcol"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a><span>India ka bill-swipe club.<br>Poora fictional.</span></div>
-      <div class="fcol"><h5>Product</h5><a href="bills.html">Bills</a><a href="post.html">Bill daalo</a><a href="club.html">Club</a></div>
-      <div class="fcol"><h5>Company</h5><a href="faq.html">Sawaal</a><a href="faq.html#parody">Parody notice</a></div>
+      <div class="fcol"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a><span>A board for bills.<br>We never hold the money.</span></div>
+      <div class="fcol"><h5>Board</h5><a href="bills.html">Open bills</a><a href="satisfied.html">Satisfied</a><a href="post.html">Post a bill</a></div>
+      <div class="fcol"><h5>Rules</h5><a href="faq.html">How it works</a><a href="faq.html#confirm">Who confirms</a><a href="faq.html#data">What we store</a></div>
     </div>
-    <p class="legal">Parody notice: richShitt ek satire project hai. Saare log, bills aur brands banaye hue hain. Koi payment nahi hota, koi data save nahi hota.</p>
+    <p class="legal">Money moves directly between people on UPI. We never hold, reverse or guarantee it. A bill is marked satisfied only when its poster confirms the money arrived.</p>
   </div>
 </footer>
-
-<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

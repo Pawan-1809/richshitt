@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>richShitt, bill daalo, bored billionaire swipe karega</title>
-<meta name="description" content="richShitt: apna bill upload karo, bored billionaires swipe karke pay karte hain. Ek parody site. Asli paisa nahi jaata.">
+<title>richShitt — post your bill, a bored rich person pays it</title>
+<meta name="description" content="Post a bill or a demand with your UPI ID or payment QR. Rich people pay it directly, in parts or in full, with a screenshot as proof. We never hold the money.">
 <meta name="theme-color" content="#0A0A0A">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F2F0EB'/%3E%3Ctext x='16' y='23' font-size='18' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%230A0A0A'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -22,376 +22,169 @@
     </button>
     <nav class="nav" id="nav" aria-label="Main">
       <a href="bills.html">Bills</a>
-      <a href="post.html">Bill daalo</a>
-      <a href="club.html">Club</a>
-      <a href="faq.html">Sawaal</a>
-      <a class="btn sm" href="post.html">Club join karo</a>
+      <a href="satisfied.html">Satisfied</a>
+      <a href="faq.html">How it works</a>
+      <a class="btn sm" href="post.html">Post a bill</a>
     </nav>
   </div>
 </header>
 
 <main>
-
 <section class="hero wrap">
   <div class="hero-grid">
     <div>
-      <p class="kick"><span class="dot"></span> Parody demo · sab kuch fictional · 18+</p>
+      <p class="kick"><span class="dot"></span> Live board · anyone can post · 18+</p>
       <h1 class="hero-t">
-        <span class="l">Apna bill daalo.</span>
-        <span class="l grey">Bored billionaires swipe karke pay karte hain.</span>
+        <span class="l">We are here for your bills dude</span>
+        <span class="l grey">You " gareeb " put your bill</span>
+        <span class="l grey">Hold it babe , we got your bills</span>
       </h1>
-      <p class="lede">Asli bill, asli document, aur ek asli insaan jo pehle padhta hai. Bot nahi. Insaan. Wahi insaan jo kal chai ke ₹10 maang raha tha.</p>
+      <p class="lede">Post the bill. Say what it is for. Drop your UPI ID or your payment QR. A bored rich person finds it, pays as much or as little as they feel like, and attaches the screenshot. We never touch the money.</p>
       <div class="cta-row">
-        <a class="btn" href="bills.html">Bills dekho</a>
-        <a class="more" href="post.html">Bill daalo</a>
+        <a class="btn" href="bills.html">See the bills</a>
+        <a class="more" href="post.html">Post a bill</a>
       </div>
-      <p class="note">Koi bhi amount. Paisa seedha uske account me jaata hai, hum beech me bas chai peete hain.</p>
+      <p class="note">Money moves from their account to yours. We only keep the scoreboard.</p>
     </div>
 
-    <div class="deck" aria-hidden="true">
-      <div class="card">
-        <div class="card-ph"><img src="assets/img/bill-mess.jpg" alt=""></div>
-        <div class="card-b">
-          <p class="card-who">Arjun · Pune</p>
-          <p class="card-t">Hostel ka mess bill</p>
-          <p class="card-a"><b>₹6,400</b><span>me se ₹6,400 bacha</span></p>
-          <div class="bar"><i style="width:0%"></i></div>
-        </div>
+    <div class="card pad">
+      <p class="eyebrow">On the board right now</p>
+      <div class="statline" id="stats">
+        <div><b id="statRaised">₹0</b><span>confirmed paid</span></div>
+        <div><b id="statOpen">0</b><span>open bills</span></div>
+        <div><b id="statPayers">0</b><span>payers</span></div>
       </div>
-      <div class="card">
-        <div class="card-ph"><img src="assets/img/bill-scooter.jpg" alt=""></div>
-        <div class="card-b">
-          <p class="card-who">Sana · Bhopal</p>
-          <p class="card-t">Bike ki EMI, 3 mahine</p>
-          <p class="card-a"><b>₹2,850</b><span>me se ₹2,850 bacha</span></p>
-          <div class="bar"><i style="width:0%"></i></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-ph"><img src="assets/img/bill-kirana.jpg" alt="">
-          <span class="badge">Bill</span>
-          <span class="badge right">Checked</span>
-          <span class="stick on-photo br">Paisa aa gaya</span>
-        </div>
-        <div class="card-b">
-          <p class="card-who">Rohit · Kanpur</p>
-          <p class="card-t">Kirana wale ka bill</p>
-          <p class="card-a"><b>₹0</b><span>bacha, ₹4,200 me se · fully funded</span></p>
-          <div class="bar"><i style="width:100%"></i></div>
-        </div>
-      </div>
+      <p class="note sm" id="statNote" hidden style="margin-top:14px">Counted only when the poster confirms the money landed. Not when someone says they paid.</p>
     </div>
   </div>
 </section>
 
 <section class="sec wrap">
+  <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <p class="eyebrow">01 · the board</p>
+      <h2 style="font-size:clamp(28px,4.6vw,52px);margin-top:10px">Open bills.</h2>
+    </div>
+    <a class="more" href="bills.html">All of them</a>
+  </div>
+  <div class="grid2" id="homeDemands"></div>
+</section>
+
+<section class="sec wrap">
   <div class="how">
     <div>
-      <p class="eyebrow">01 · kaise chalta hai</p>
+      <p class="eyebrow">02 · how it goes</p>
       <div class="sec-head" style="margin-top:12px">
-        <h2>Koi bill daalta hai.<br><span class="grey">Ajnabi paisa dete hain.</span></h2>
+        <h2>Someone posts.<br><span class="grey">Someone pays.</span></h2>
       </div>
       <ol class="steps">
-        <li><span class="n">01</span><div><b>Wo bill daalta hai, bill ya wish</b><span>Pehle ek insaan check karta hai. Haan, aadmi. Aaj bhi. Photoshopped receipt pakad ke account ban.</span></div></li>
-        <li><span class="n">02</span><div><b>Tu swipe right karta hai aur deta hai</b><span>Koi bhi amount. UPI, card, ya "kal pakka", teesra option nahi chalta.</span></div></li>
-        <li><span class="n">03</span><div><b>Ho gaya. Phir thank you.</b><span>Uske apne shabdon me. Uski spelling ke saath. Hum edit nahi karte.</span></div></li>
+        <li><span class="n">01</span><div><b>They post the bill</b><span>Name or nickname, amount, what it is for, why if they feel like it, and how to be paid: a UPI ID or a payment QR.</span></div></li>
+        <li><span class="n">02</span><div><b>A rich person picks a part</b><span>Full amount or a slice of it. Many people can chip in on one bill. Money goes straight to the poster.</span></div></li>
+        <li><span class="n">03</span><div><b>They attach the screenshot</b><span>It sits as pending, the bar does not move. The poster confirms it arrived, then it counts and the payer gets the credit.</span></div></li>
       </ol>
-      <a class="more mt24" href="faq.html" style="margin-top:26px">Poora flow padho</a>
+      <a class="more" href="faq.html" style="margin-top:26px">The full rules</a>
     </div>
 
-    <div class="live-card card">
-      <div class="card-ph">
-        <img src="assets/img/bill-kirana.jpg" alt="Kirana bill on a table">
-        <span class="badge">Example</span>
-        <span class="badge right">Checked by a person</span>
-        <span class="stick on-photo tl">Paisa aa gaya</span>
-        <div class="gift-pop g1">Priya S. ne ₹500 diye<em>"Bhai, tu hi toh hai."</em></div>
-        <div class="gift-pop g2">Anonymous ne ₹1,200 diye<em>"Chai pe baad me."</em></div>
-      </div>
-      <div class="card-b">
-        <p class="card-who">Rohit · Kanpur</p>
-        <p class="card-t">Kirana wale ka bill</p>
-        <p class="card-a"><b>₹0</b><span>bacha ₹4,200 me se · fully funded</span></p>
-        <div class="bar"><i style="width:100%"></i></div>
-        <p class="card-who" style="margin:12px 0 0">4 logon ne diya · Rohit ka bill</p>
-      </div>
+    <div class="card pad">
+      <p class="eyebrow">The one rule that matters</p>
+      <p style="font:700 22px/1.25 var(--disp);letter-spacing:-.02em;margin:10px 0 10px">A screenshot is a claim. The poster is the judge.</p>
+      <p class="note" style="font-size:14px">There is no bank feed here, so a screenshot on its own proves nothing. Anyone could upload a picture of a payment they never made. That is why a contribution stays <b style="color:var(--ink)">pending</b> and the progress bar does not move until the person who posted the bill confirms the money actually landed. Only they can confirm. Nobody can push a card to "satisfied" from the outside.</p>
+      <p class="note" style="font-size:14px">The poster cannot fake it either: confirming money they never got just closes their own bill for free.</p>
     </div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap stat">
+<section class="sec wrap">
+  <div class="how">
     <div>
-      <p class="eyebrow">Asli hisaab (nahi, asli nahi, demo)</p>
-      <p class="stat-num">₹4,82,790</p>
-      <p class="note" style="max-width:34ch">ajnabiyon ko diya gaya, aur ye sirf tab gina jaata hai jab paisa pahunch jaaye. Screenshot se nahi.</p>
+      <p class="eyebrow">03 · dares</p>
+      <div class="sec-head" style="margin-top:12px">
+        <h2>Make them <span class="grey">earn it.</span></h2>
+        <p>A rich person can ask for a dare before paying. It goes on the card, in public. The poster accepts or declines. If they accept, the payer pays. If they decline, the payer is off the hook and looks like they were never serious.</p>
+      </div>
+      <ul class="steps">
+        <li><span class="n">→</span><div><b>Ask</b><span>One line. It appears on the card with a "pending" tag, visible to everyone.</span></div></li>
+        <li><span class="n">→</span><div><b>Accept or decline</b><span>Only the poster can answer, from the browser they posted from.</span></div></li>
+        <li><span class="n">→</span><div><b>Then pay</b><span>Accepted means the dare is on. Declined means it is dead, and it stays on the card saying so.</span></div></li>
+      </ul>
     </div>
-    <div>
-      <ul class="feed">
-        <li><b>₹4,200</b><span>to Rohit · Kirana wale ka bill<span class="tag">Kanpur · 2 min pehle</span></span></li>
-        <li><b>₹649</b><span>to Someone · Exam fee, last date kal<span class="tag">Patna · 9 min pehle</span></span></li>
-        <li><b>₹11</b><span>to Someone · "Chai ke paise, bhai"<span class="tag">Mumbai · 14 min pehle</span></span></li>
-        <li><b>₹2,850</b><span>to Sana · Bike ki EMI, 3 mahine<span class="tag">Bhopal · 22 min pehle</span></span></li>
-        <li><b>₹75,000</b><span>to Someone · Shaadi ka loan, 40% bacha<span class="tag">Jaipur · 31 min pehle</span></span></li>
+    <div class="card pad">
+      <p class="eyebrow">House rules</p>
+      <ul class="steps" style="border-top:0">
+        <li><span class="n">1</span><div><b>Nobody can edit your card</b><span>Only the browser that posted it can confirm money or answer dares. There are no accounts, so keep that link.</span></div></li>
+        <li><span class="n">2</span><div><b>Your UPI ID and QR are public</b><span>That is the point. So is the name, photo and screenshot you attach. Nothing else about you is collected.</span></div></li>
+        <li><span class="n">3</span><div><b>Posts are rate limited</b><span>Eight an hour per connection, 400 across the site. Uploads capped at 2 MB. No account, no email, no password.</span></div></li>
       </ul>
     </div>
   </div>
 </section>
 
 <section class="sec wrap">
-  <div class="sec-head">
-    <p class="eyebrow">02 · do tarah ke post</p>
-    <h2>Bill <span class="grey">ya</span> wish.</h2>
-    <p>Bill hai to document lagao. Wish hai to bas himmat lagao.</p>
-  </div>
-  <div class="kinds">
-    <article class="kind">
-      <div class="card card-ph" style="border-radius:16px">
-        <img src="assets/img/bill-elec.jpg" alt="Bill envelope on a bed">
-        <span class="badge">Bill</span>
-        <span class="stick on-photo br tilt-s">Asli document</span>
-      </div>
-      <h3>Bill</h3>
-      <p class="price">₹4,200</p>
-      <p>Asli document se check kiya. Photoshop ke 14 layers pakde gaye.</p>
-    </article>
-    <article class="kind">
-      <div class="card card-ph" style="border-radius:16px">
-        <img src="assets/img/wish-lehenga.jpg" alt="Lehenga on a bed">
-        <span class="badge">Wish</span>
-        <span class="stick on-photo br tilt-r pink">Dena optional</span>
-      </div>
-      <h3>Wish</h3>
-      <p class="price">₹29,000</p>
-      <p>Wish hai, dena optional hai. Na dene pe koi taana nahi, bas screenshot.</p>
-    </article>
-  </div>
-  <p class="note mt24">Dono ek insaan padhta hai pehle. Isliye queue hai. Isliye raat 2 baje post approve nahi hoti.</p>
-</section>
-<section class="sec wrap">
-  <div class="how">
+  <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
     <div>
-      <p class="eyebrow">03 · paisa ka raasta</p>
-      <div class="sec-head" style="margin-top:12px">
-        <h2>Tera gift seedha<br><span class="grey">uske account me.</span></h2>
-        <p>Hum beech me nahi baithte. Beech me baithne ka charge bhi nahi lete.</p>
-      </div>
-      <div class="three">
-        <div><b>1.</b> Tu seedha us aadmi ko pay karta hai, UPI, card, jaisa tu bol.</div>
-        <div><b>2.</b> Hum paisa nahi rakhte. Hum sirf screenshot dekh ke khush hote hain.</div>
-        <div><b>3.</b> Paisa pahunchne ke baad hi count hota hai. "Bhej diya" ka matlab nahi ki pahunch gaya.</div>
-      </div>
-      <p class="note mt24">Dena optional hai. Kuch wapas nahi milega, kyunki maanga nahi jaata.</p>
+      <p class="eyebrow">04 · satisfied</p>
+      <h2 style="font-size:clamp(28px,4.6vw,52px);margin-top:10px">Satisfied gareebs.</h2>
+      <p>Grey, closed, kept up as proof. No more paying, no more dares.</p>
     </div>
-
-    <div class="give">
-      <div class="slide-box">
-        <div class="slide-head"><span>Tu</span><span>Wo</span></div>
-        <input class="range" type="range" id="amt" min="10" max="5000" step="10" value="500" aria-label="Amount">
-        <p class="slide-amt" id="amtOut">₹500<small>dena hai</small></p>
-        <div class="pays">
-          <div class="pay"><span>UPI · GPay, PhonePe, Paytm</span><b>0 extra</b></div>
-          <div class="pay"><span>Card · koi bhi bank</span><b>2.1% + ₹3</b></div>
-        </div>
-        <p class="note" style="font-size:13px">Ye demo hai. Button dabane se paisa nahi jaata, sirf sticker aata hai.</p>
-      </div>
-    </div>
+    <a class="more" href="satisfied.html">The whole list</a>
   </div>
-</section>
-
-<section class="sec wrap">
-  <div class="how">
-    <div>
-      <p class="eyebrow">04 · credit</p>
-      <div class="sec-head" style="margin-top:12px">
-        <h2>De. Aur <span class="grey">credit le.</span></h2>
-        <p>Har confirmed gift tera tier badhata hai. Tier se kuch nahi hota, par log dekh ke jalte hain, wahi asli fayda hai.</p>
-      </div>
-      <ul class="tiers">
-        <li><span class="tn">Member</span><span class="tv">₹0</span></li>
-        <li><span class="tn">Patron</span><span class="tv">₹5,000</span></li>
-        <li><span class="tn">Benefactor</span><span class="tv">₹50,000</span></li>
-        <li class="hot"><span class="tn">Billionaire</span><span class="tv">₹5,00,000</span></li>
-        <li><span class="tn">Group chat ka Ambani</span><span class="tv">₹50,00,000</span></li>
-      </ul>
-      <div class="founding">
-        <span class="stick mint">Founding card · pehle 500</span>
-        <span class="note" style="font-size:13px">Wallet me daal, doston ko dikha, khush ho ja. Iske alawa kuch nahi milta.</span>
-      </div>
-    </div>
-
-    <div class="stack">
-      <div class="card" style="padding:18px">
-        <p class="eyebrow">Billionaire of the month</p>
-        <h3 style="font:750 26px/1.1 var(--disp);letter-spacing:-.03em;margin:8px 0 6px">CryptoChacha</h3>
-        <p class="note" style="font-size:14px;margin:0 0 12px">14 bill clear kiye, ek bhi post nahi daala. Legend.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <span class="stick tilt-r">14 bills</span>
-          <span class="stick mint tilt-s">0 posts</span>
-        </div>
-      </div>
-      <div class="card" style="padding:18px">
-        <p class="eyebrow">City boards</p>
-        <div class="citygrid" style="margin-top:10px">
-          <div class="city"><b>Mumbai</b><span>₹1,42,300</span></div>
-          <div class="city"><b>Delhi</b><span>₹98,700</span></div>
-          <div class="city"><b>Bengaluru</b><span>₹87,100</span></div>
-          <div class="city"><b>Kolkata</b><span>₹41,200</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="grid2" id="satisfiedPreview"></div>
 </section>
 
 <section class="sec wrap">
   <div class="sec-head">
-    <p class="eyebrow">05 · meme department</p>
-    <h2>Haan, meme <span class="grey">bhi hai.</span></h2>
-    <p>Har bill ke saath ek sticker. Kyunki paisa serious hai, tu nahi.</p>
-  </div>
-  <div class="memes">
-    <div class="meme m1"><span class="emoji big"><img src="assets/img/emoji/cry.svg" alt=""></span><span class="cap">Bhai paisa dedo<br>main kal lauta dunga</span></div>
-    <div class="meme m2"><span class="cap top">Bill aa gaya</span><span class="emoji big"><img src="assets/img/emoji/receipt.svg" alt=""></span><span class="cap">Salary abhi aayi nahi</span></div>
-    <div class="meme m3"><span class="emoji big"><img src="assets/img/emoji/salute.svg" alt=""></span><span class="cap">Billionaire ne pay kiya<br>aur story laga di</span></div>
-    <div class="meme m4"><span class="cap top">Maine ₹11 diye</span><span class="emoji big"><img src="assets/img/emoji/smilettear.svg" alt=""></span><span class="cap">Tier: Benefactor</span></div>
-    <div class="meme m2"><span class="emoji big"><img src="assets/img/emoji/moneywings.svg" alt=""></span><span class="cap">Salary aayi<br>aur gayab</span></div>
-    <div class="meme m1"><span class="cap top">Group chat</span><span class="emoji big"><img src="assets/img/emoji/moneyface.svg" alt=""></span><span class="cap">Sab ameer, sirf main nahi</span></div>
-    <div class="meme m4"><span class="emoji big"><img src="assets/img/emoji/auto.svg" alt=""></span><span class="cap">Meter se zyada<br>EMI bhaari hai</span></div>
-    <div class="meme m3"><span class="cap top">Ek insaan padh raha hai</span><span class="emoji big"><img src="assets/img/emoji/folded.svg" alt=""></span><span class="cap">6 ghante se</span></div>
-</div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">
-    <span class="stick">Fully funded</span>
-    <span class="stick mint tilt-r">UPI successful</span>
-    <span class="stick pink tilt-s">Emi cleared</span>
-    <span class="stick out">Zero balance</span>
-    <span class="stick tilt-r">Bhej diya</span>
-    <span class="stick mint">100% asli*</span>
-  </div>
-  <p class="note" style="font-size:12px;margin-top:10px">*asli nahi.</p>
-</section>
-
-<section class="sec wrap">
-  <div class="sec-head">
-    <p class="eyebrow">06 · brands</p>
-    <h2>Brands jo <span class="grey">public me dete hain.</span></h2>
-    <p>Sab fictional hain. Koi asli chai brand hurt na ho.</p>
-  </div>
-  <div class="brandgrid">
-    <article class="bcard">
-      <div class="bhead">
-        <span class="blogo" style="background:var(--stick-y)">SC</span>
-        <div><h4>Sharma Chai Co.</h4><p class="bsub">Chai · Kadak · Since 2019</p></div>
-      </div>
-      <div class="bprod"><span>Kadak blend</span><b>₹15</b></div>
-      <div class="bprod"><span>Adrak no. 4</span><b>₹15</b></div>
-      <div class="bprod"><span>Decaf (kyun?)</span><b>₹15</b></div>
-      <p class="bgive"><b>₹13,500</b> diye, 86 logon ke bill me.</p>
-    </article>
-    <article class="bcard">
-      <div class="bhead">
-        <span class="blogo" style="background:var(--stick-mint)">GG</span>
-        <div><h4>Gully Graphics</h4><p class="bsub">T-shirt printing · Andheri</p></div>
-      </div>
-      <div class="bprod"><span>"Bhai paisa dedo" tee</span><b>₹399</b></div>
-      <div class="bprod"><span>Custom naam wali tee</span><b>₹449</b></div>
-      <div class="bprod"><span>Bulk 10+</span><b>₹329</b></div>
-      <p class="bgive"><b>₹7,200</b> diye, 12 logon ke bill me.</p>
-    </article>
-    <article class="bcard">
-      <div class="bhead">
-        <span class="blogo" style="background:var(--stick-pink)">MS</span>
-        <div><h4>Mehfil Sweets</h4><p class="bsub">Mithai · Lucknow</p></div>
-      </div>
-      <div class="bprod"><span>Motichoor, 500g</span><b>₹240</b></div>
-      <div class="bprod"><span>Kaju katli, 500g</span><b>₹520</b></div>
-      <div class="bprod"><span>Gift box</span><b>₹899</b></div>
-      <p class="bgive"><b>₹21,000</b> diye, 33 logon ke bill me.</p>
-    </article>
-  </div>
-</section>
-
-<section class="sec wrap">
-  <div class="how">
-    <div>
-      <p class="eyebrow">07 · share</p>
-      <div class="sec-head" style="margin-top:12px">
-        <h2>App share kar,<br><span class="grey">bill nahi.</span></h2>
-        <p>Ek dost la, agla post free. Kyunki hum bhi business hain, bas sharafat wale.</p>
-      </div>
-      <a class="more" href="post.html">Post daalna shuru karo</a>
-    </div>
-    <div class="stories">
-      <div class="story"><span class="mono">richShitt</span><img class="sem" src="assets/img/emoji/tea.svg" alt=""><b>Bored? Iske liye bhi ek app hai.</b><span class="mono">Story · 1 tap</span></div>
-      <div class="story"><span class="mono">richShitt</span><img class="sem" src="assets/img/emoji/crown.svg" alt=""><b>Billionaires yacht lete hain. Ye app Zomato clear karta hai.</b><span class="mono">Story · 1 tap</span></div>
-      <div class="story"><span class="mono">richShitt</span><img class="sem" src="assets/img/emoji/receipt.svg" alt=""><b>Rent. Bijli. Mummy ka medicine.</b><span class="mono">Story · 1 tap</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec wrap">
-  <div class="sec-head">
-    <p class="eyebrow">08 · sawaal</p>
-    <h2>Sawaal jo <span class="grey">sab poochte hain.</span></h2>
+    <p class="eyebrow">05 · questions</p>
+    <h2>Fair <span class="grey">questions.</span></h2>
   </div>
   <div class="faq">
     <details open>
-      <summary>Mera gift kahan jaata hai?</summary>
-      <div class="a"><p>Seedha us aadmi ke account me. Card payments ek payment partner process karta hai. Hum paisa nahi rakhte, hum to is site pe paisa rakhte hi nahi.</p><p>Is site pe? Kuch bhi nahi jaata. Ye ek parody demo hai, sab data hawa me hai.</p></div>
+      <summary>Where does the money go?</summary>
+      <div class="a"><p>Straight from you to the person who posted the bill, on their UPI ID or their QR. We never hold it, never route it, never see it.</p><p>Which also means we cannot refund it. Pay what you are happy to lose.</p></div>
     </details>
     <details>
-      <summary>Kitna lagta hai?</summary>
-      <div class="a"><p>Post daalne ka ek baar ₹399 · review fee, kyunki ek insaan baith ke padhta hai. Reject hua to wapas. Fraud hua to nahi.</p></div>
+      <summary>What stops someone faking a paid card?</summary>
+      <div class="a"><p>The poster's confirmation. A screenshot only makes a contribution <b>pending</b>. The bar moves when the poster says the money arrived, and only their browser can say that.</p></div>
     </details>
     <details>
-      <summary>Mujhe dene se kya milta hai?</summary>
-      <div class="a"><p>Tier, Member, Patron, Benefactor, Billionaire. Jo bill poora hua, uspe "Cleared by" stamp tere naam ka. City board pe naam. Ek card jo wallet me daal sakta hai.</p><p>Paisa wapas nahi milta. Isliye soch ke dena.</p></div>
+      <summary>Can two people pay one bill?</summary>
+      <div class="a"><p>Yes. That is the normal case. Anyone can add any amount until the bill is covered. When the confirmed total reaches the amount, the card closes by itself.</p></div>
     </details>
     <details>
-      <summary>Bill asli hai ya nahi, kaise pata?</summary>
-      <div class="a"><p>Ek insaan har post padhta hai, bill ko original document se milata hai. Duplicate aur edited photo flag hote hain, log report kar sakte hain, fraud pe account ban.</p><p>Phir bhi: har kahani sach hai ye hum promise nahi kar sakte. Jitna khush hoke de sakta hai, utna hi de.</p></div>
+      <summary>What do you store about me?</summary>
+      <div class="a"><p>The name or nickname you type, your city if you add one, the amount, what it is for, your reason, your UPI ID or QR image, and the screenshots you attach. Plus a one-way hash of your IP for rate limiting. No account, no email, no password.</p></div>
     </details>
     <details>
-      <summary>Wish kya hota hai?</summary>
-      <div class="a"><p>Jo aadmi chahta hai par bill nahi hai, ek console, ek trip, ek lehenga. Wish pe "Wish" likha hota hai, document nahi hota, aur dena poori tarah voluntary hai.</p></div>
-    </details>
-    <details>
-      <summary>Mere baare me kya public hota hai?</summary>
-      <div class="a"><p>Pehla naam, sheher, kahani, photo. Document, email aur bank details kabhi nahi. Anonymous bhi de sakta hai, anonymous post bhi kar sakta hai.</p></div>
+      <summary>Why is it called richShitt?</summary>
+      <div class="a"><p>Because someone had to call it something and the grown-up names were taken.</p></div>
     </details>
   </div>
-  <a class="more mt24" href="faq.html">Poora FAQ</a>
+  <a class="more" href="faq.html" style="margin-top:20px">Everything else</a>
 </section>
 
 <section class="final wrap">
-  <h2>Kisi ka billionaire ban ja.</h2>
+  <h2>Post the bill. Let them fight over it.</h2>
   <div class="cta-row">
-    <a class="btn" href="bills.html">Bills dekho</a>
-    <a class="more" href="post.html">Bill daalo</a>
+    <a class="btn" href="post.html">Post a bill</a>
+    <a class="more" href="bills.html">See the bills</a>
   </div>
-  <p class="note" style="font-size:13px;max-width:46ch">Ya na ban. Hum judge nahi karenge. Bas thoda karenge.</p>
 </section>
-
 </main>
 
 <footer>
   <div class="wrap">
     <div class="fgrid">
       <div class="fcol">
-        <a class="brand" href="index.html" style="margin-bottom:8px">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg>
-          richShitt
-        </a>
-        <span>India ka bill-swipe club.<br>Poora fictional.</span>
+        <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#F2F0EB"/><text x="16" y="23" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#0A0A0A">₹</text></svg> richShitt</a>
+        <span>A board for bills.<br>We never hold the money.</span>
       </div>
-      <div class="fcol"><h5>Product</h5><a href="bills.html">Bills</a><a href="post.html">Bill daalo</a><a href="club.html">Club</a></div>
-      <div class="fcol"><h5>Company</h5><a href="faq.html">Sawaal</a><a href="faq.html#rules">Rules</a><a href="faq.html#parody">Parody notice</a></div>
-      <div class="fcol"><h5>Legal</h5><a href="faq.html#parody">Disclaimer</a><a href="faq.html#parody">Privacy (nahi hai)</a></div>
+      <div class="fcol"><h5>Board</h5><a href="bills.html">Open bills</a><a href="satisfied.html">Satisfied</a><a href="post.html">Post a bill</a></div>
+      <div class="fcol"><h5>Rules</h5><a href="faq.html">How it works</a><a href="faq.html#confirm">Who confirms</a><a href="faq.html#data">What we store</a></div>
     </div>
-    <p class="legal" id="parody"><b>Parody notice.</b> richShitt ek satire/parody project hai, kisi asli fundraising product ka hissa nahi. Bored Billionaires Club se inspired, unse affiliated nahi, unka endorsement nahi. Saare log, brands, bills, amounts aur thank-you messages banaye hue hain. Is site pe koi payment nahi hota, koi form submit nahi hota, koi data kahin save nahi hota, sab kuch browser me hi rehta hai. Koi asli paisa mat bhejo kisi ko bhi is site ke naam pe.</p>
-    <p style="margin:14px 0 0">© 2026 richShitt · Gifts voluntary hain, wapas nahi milte, kyunki diye hi nahi jaate.</p>
+    <p class="legal">richShitt is a small independent board, not a payment company and not a charity. Money moves directly between people on UPI, so we cannot hold, reverse or guarantee any of it. A bill is marked satisfied only when the person who posted it confirms the money arrived. Everything on a card is public by design: name, amount, purpose, UPI ID or QR, and the payment screenshots people attach.</p>
+    <p style="margin:14px 0 0">© 2026 richShitt</p>
   </div>
 </footer>
 
-<script src="assets/js/site.js"></script>
+<script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

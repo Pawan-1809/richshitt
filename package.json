@@ -1,0 +1,9 @@
+{
+  "name": "richshitt",
+  "private": true,
+  "version": "1.0.0",
+  "description": "richShitt: post your bill, bored rich people pay it.",
+  "dependencies": {
+    "@vercel/blob": "^0.27.3"
+  }
+}

@@ -1,72 +1,103 @@
 # richShitt
 
-Ek satire site: **apna bill daalo, bored billionaires swipe karke pay karte hain.**
+A board for bills. Someone posts what they owe and how to pay them. Someone else pays it, in full or in part, and attaches the screenshot. Nobody here holds the money.
 
-Ye ek parody hai. Koi payment nahi hota, koi form submit nahi hota, koi data kisi server pe nahi jaata. Saare log, bills, brands aur amounts banaye hue hain.
+**Live:** https://richshitt.vercel.app
 
-## Kya hai isme
+## The flow
 
-| Page | Kya karta hai |
-| --- | --- |
-| `index.html` | Hero, kaise chalta hai, live bill card, stat band, bill vs wish, gift slider, tiers, meme wall, brands, share cards, FAQ, final CTA |
-| `bills.html` | Swipe deck: 8 bills, drag ya buttons, "Paisa do" sheet, payment ka mock, counter |
-| `post.html` | Bill/wish form, review fee summary, submit pe "queue me" review state |
-| `club.html` | Leaderboard, tier ladder, city boards, founding card, "Cleared by" feed |
-| `faq.html` | Poora FAQ + rules + parody notice |
+1. **Post.** Name or nickname, city (optional), amount, what it is for, why (optional), and a way to be paid: a UPI ID or an uploaded payment QR. Amount and payee are required, because a bill without them cannot be paid.
+2. **Pay.** A payer opens the card and pays on UPI, any amount from ₹1 up to what is left. The card shows a UPI deep link, a copyable ID, or the poster's QR.
+3. **Prove it.** The payer attaches a screenshot and chooses how to be credited: a name, a name and photo, or anonymous.
+4. **Confirm.** The contribution sits as *pending* and the progress bar does not move. Only the person who posted the card can confirm the money arrived. Then it counts.
+5. **Close.** When confirmed contributions reach the total, the card closes itself: grey, inactive, no more paying, no more dares, and it moves to *Satisfied gareebs* as proof. One payer or ten, the rule is the same.
 
-Interactions sab client-side hain: React/JS state, `localStorage` nahi, network calls nahi.
+**Dares.** A payer can attach a dare to a card instead of paying straight away. It is public on the card. The poster accepts or declines; only then does the payer pay. Declined dares stay on the card, marked declined.
 
-## Structure
+### Who approves a screenshot, and why
+
+The poster does. There is no bank feed here, so a screenshot on its own proves nothing: anyone can upload a picture of a payment they never made. Accepting screenshots on trust would let any visitor close any card and post a fake "satisfied" trophy. So a contribution is created `pending`, and only the poster's browser (which holds that card's key) can turn it into `confirmed`.
+
+The poster has no incentive to fake it either: confirming money that never arrived only closes their own bill.
+
+## Data model
+
+One JSON record per card, stored as a blob:
 
 ```
-.
-├── index.html
-├── bills.html
-├── post.html
-├── club.html
-├── faq.html
-├── assets
-│   ├── css/site.css        theme + sab components
-│   ├── js/site.js          nav, deck, sheet, form, counter
-│   ├── fonts/              Bricolage Grotesque, Inter, IBM Plex Mono (OFL)
-│   └── img/                generated photos + Twemoji SVGs
-└── vercel.json
+demands/<id>.json
+{
+  id, createdAt, updatedAt,
+  name, city, amount, purpose, reason,
+  payee: { type: "upi", upiId } | { type: "qr", qrUrl },
+  status: "open" | "satisfied" | "deleted",
+  dares: [{ id, text, createdAt, status: "pending"|"accepted"|"declined"|"closed" }],
+  contributions: [{
+    id, createdAt, amount,
+    credit: { mode: "name"|"photo"|"anon", name?, photoUrl? },
+    proofUrl, status: "pending"|"confirmed"|"rejected", confirmedAt
+  }],
+  raised,            // derived: sum of confirmed contributions
+  closedAt,
+  ownerTokenHash,    // sha256 of the poster's key, the only write authority
+  ipHash             // rate limiting only
+}
 ```
 
-## Chalane ka tarika
+Images live next to it: `qr/<id>.<ext>`, `proof/<id>-<cid>.<ext>`, `credit/<id>-<cid>.<ext>`.
 
-Static site hai, koi build step nahi:
+## Store
+
+**Vercel Blob**, on the project's own store (`richshitt-store`, public access, iad1). No extra account, no marketplace database, no paid tier. Blob reads are cache-busted per request and API responses are sent `no-store` at every cache layer, so a confirmed contribution shows up immediately.
+
+## API
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/demands?status=open\|satisfied` | List cards |
+| POST | `/api/demands` | Create a card, returns the poster key once |
+| GET | `/api/demands/:id` | One card |
+| POST | `/api/demands/:id/dare` | Add a dare |
+| POST | `/api/demands/:id/dare/:dareId/respond` | Accept or decline (poster key) |
+| POST | `/api/demands/:id/contribute` | Add a contribution with a screenshot |
+| POST | `/api/demands/:id/contrib/:cid/respond` | Confirm or reject (poster key) |
+| DELETE | `/api/demands/:id` | Take a card down (poster key) |
+
+All of it is one function, `api/app.js`, routed by `vercel.json`.
+
+## Abuse protection
+
+- 8 posts or dares per hour per IP, 400 per hour across the site, counted in the same store.
+- Uploads: PNG/JPG/WebP only, 2 MB cap on screenshots and QR images, 1.5 MB on credit photos.
+- Field lengths capped; the poster's key is the only way to confirm, respond or delete.
+- No account, no email, no password. Which also means no recovery: clear your browser and you lose the ability to confirm on your own card.
+- No editing someone else's card, ever.
+
+## Layout
+
+```
+api/app.js          the whole backend, one function
+assets/css/site.css theme and components
+assets/js/app.js    client: lists, card, contributions, dares
+index.html          hero, live board, how it works, rules, FAQ
+bills.html          every open card
+demand.html?id=     one card: pay panel, contributions, dares
+satisfied.html      closed cards, kept as proof
+post.html           the submission form
+faq.html            the rules in full
+```
+
+## Run it
 
 ```bash
-python3 -m http.server 8000
-# ya
-npx serve .
+npm install
+npx vercel dev      # functions + static
 ```
 
-## Deploy
-
-**Vercel** (koi config nahi chahiye, static output):
-
-```bash
-npx vercel deploy --prod
-```
-
-ya GitHub pe push karke Vercel dashboard se import kar lo — framework preset "Other", build command khaali, output directory `.`.
-
-**GitHub Pages**: Settings → Pages → branch `main`, folder `/ (root)`.
-
-## Theme
-
-Source site ka layout language follow kiya gaya hai: kaala `#0A0A0A` ground, `#111110` cards with `#34322D` hairlines, Bricolage Grotesque display at weight 750 with tight tracking, Inter body, IBM Plex Mono for labels, huge two-tone headlines (ink + grey), rotated sticker pills, mono "Example/Checked" badges.
-
-Copy, images, logo aur brand: sab original. Source site ka text, image ya logo use nahi hua.
+Deployed on Vercel, linked to this repo, production branch `main`: a push to `main` deploys.
 
 ## Credits
 
-- Fonts: Bricolage Grotesque, Inter, IBM Plex Mono — SIL Open Font License, Google Fonts se.
-- Emoji stickers: [Twemoji](https://github.com/jdecked/twemoji) by Twitter/X — CC-BY 4.0.
-- Photos: AI-generated for this project, koi asli jagah ya vyakti nahi.
+Fonts: Bricolage Grotesque, Inter, IBM Plex Mono (SIL OFL, via Google Fonts). Emoji stickers: [Twemoji](https://github.com/jdecked/twemoji), CC-BY 4.0.
 
-## Parody notice
-
-richShitt ek satire/parody project hai. Kisi asli fundraising product ka hissa nahi, kisi company se affiliated nahi. Bored Billionaires Club se sirf layout aur theme ke level pe inspiration; unka text, images, logo ya brand asset use nahi hua. Saare naam, bills, brands aur messages kalpanik hain. Koi asli paisa mat bhejo kisi ko bhi is site ke naam pe.
+Money moves directly between people on UPI. We never hold, reverse or guarantee it. Everything on a card is public by design: name, amount, purpose, UPI ID or QR, and the screenshots attached.
